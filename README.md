@@ -1,7 +1,6 @@
 # cudabonndit
 
-GPU-based fork of [bonndit](https://github.com/MedVisBonn/bonndit), the diffusion MRI toolkit of the
-Medical Visualization group at the University of Bonn. Written by Justus Bisten.
+GPU-based fork of [bonndit](https://github.com/MedVisBonn/bonndit). For bug reports, feature requests, or questions about the code, contact @jbisten.
 
 cudabonndit ports bonndit's streamline tractography to Numba, for the GPU (one CUDA thread per seed) and
 the CPU (parallel over seeds), in float32 or float64. The tracking methods are those of bonndit. If you
