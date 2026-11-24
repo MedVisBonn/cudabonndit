@@ -98,22 +98,27 @@ and the low-rank UKF need the order-4 `odf.nrrd`, as in bonndit.
 
 **4. TOMs and bundle masks (bonndit, MRtrix3, TractSeg)**, only for `--mode tom` and `--mode deepreg`
 
-TractSeg predicts from fODF peaks. We convert a bonndit fODF to MRtrix spherical harmonics, extract three
-peaks per voxel and run the pretrained TractSeg model on them:
+TractSeg predicts from fODF peaks. For TractSeg we recommend a separate order-8 fODF fit (delta kernel,
+non-negativity constraint), because the peaks should come from order-8 fODFs. We convert it to MRtrix
+spherical harmonics, extract three peaks per voxel and run the pretrained TractSeg model on them:
 
 ```bash
-bonndit2mrtrix -i odf.nrrd -o fodf_mrtrix.nii.gz
-sh2peaks fodf_mrtrix.nii.gz peaks.nii.gz -num 3
-for t in tract_segmentation endings_segmentation TOM; do TractSeg -i peaks.nii.gz -o tractseg --output_type $t; done
+stdeconv -o fodf_order8 -d data_corrected.nii.gz -e dti_V1.nii.gz -a dti_FA.nii.gz \
+    -m brain_mask.nii.gz -W fast_pve_2.nii.gz -k delta -r 8 -C nonneg preprocessing -v
+bonndit2mrtrix -i fodf_order8/odf.nrrd -o fodf_order8/fodf_mrtrix.nii.gz
+sh2peaks fodf_order8/fodf_mrtrix.nii.gz fodf_order8/peaks.nii.gz -num 3
+for t in tract_segmentation endings_segmentation TOM; do
+    TractSeg -i fodf_order8/peaks.nii.gz -o tractseg --output_type $t
+done
 ```
 
+- Write the order-8 fit to its own, empty directory: `stdeconv` reuses a `response.npz` it finds in the
+  output directory, and the order-4 `odf.nrrd` must stay untouched. Tracking (DeepReg, UKF) always uses
+  the order-4 `odf.nrrd`; the order-8 fODF is only for the TractSeg peaks.
 - Put `fodf_mrtrix.nii.gz` and `peaks.nii.gz` back on the DWI grid (copy the affine of
   `data_corrected.nii.gz`): `bonndit2mrtrix` takes the affine from the NRRD header.
 - Set NaN peaks (background) to zero before running TractSeg.
 - The TOMs must be on the grid of `odf.nrrd`.
-- Peaks can come from the order-4 `odf.nrrd` or from a separate order-8 fODF
-  (`stdeconv -k delta -r 8 -C nonneg`, written to its own directory). DeepReg always uses the order-4
-  `odf.nrrd`.
 
 ## Usage
 
