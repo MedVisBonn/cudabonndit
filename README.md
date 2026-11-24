@@ -147,41 +147,30 @@ the WM density by the support of the TOM (non-zero voxels) before tracking.
 
 ## Citation
 
-cudabonndit implements methods by Johannes Grün and colleagues. Please cite the papers of the methods you
-use:
+The tracking methods in cudabonndit were developed by Johannes Grün and colleagues in bonndit. Please cite
+the paper of the method you use:
 
-- Low-rank UKF tracking (`--mode ukf`, `fast-track --ukf_model lowrank`): Gruen et al. 2023, *NeuroImage*.
-- TOM-regularized tracking (`--mode deepreg`): Gruen et al. 2025, *NeuroImage: Clinical*.
-- GPU tracking with learned low-rank approximation (`fast-track --model`): Gruen & Schultz 2025, CDMRI.
+- **TOM-regularized tracking** (`tom-track --mode deepreg`): Gruen et al. 2025 (`Gruen2025`).
+- **Low-rank UKF tracking** (`tom-track --mode ukf`, `fast-track --ukf_model lowrank`): Gruen et al. 2023
+  (`Gruen2023`).
+- **Learned low-rank GPU tracking** (`fast-track --model`): Gruen & Schultz 2025 (`GruenSchultz2025`).
+- **TOM tracking** (`tom-track --mode tom`): Wasserthal et al. 2018 (`Wasserthal2018`).
 
-Further tracking methods by Grün et al., implemented in bonndit:
-
-- Fanning-aware low-rank tracking: Gruen et al. 2023, CDMRI.
-- Model uncertainty in crossing-fiber tracking: Gruen et al. 2021, VCBM, and 2023, *Computer Graphics Forum*.
+If your TOMs and bundle masks come from TractSeg (`--mode tom`, `--mode deepreg`), please also cite
+Wasserthal et al. 2019 (`Wasserthal2019`).
 
 ```bibtex
-@inproceedings{Gruen2021,
-  author    = {Gruen, Johannes and van der Voort, Gemma and Schultz, Thomas},
-  title     = {Reducing Model Uncertainty in Crossing Fiber Tractography},
-  booktitle = {Eurographics Workshop on Visual Computing for Biology and Medicine (VCBM)},
-  publisher = {The Eurographics Association},
-  pages     = {55--64},
-  year      = {2021},
-  doi       = {10.2312/vcbm.20211345}
+@article{Gruen2025,
+  author  = {Gruen, Johannes and Bauer, Tobias and R{\"u}ber, Theodor and Schultz, Thomas},
+  title   = {Deep learning based tractography with {TractSeg} in patients with hemispherotomy: Evaluation and refinement},
+  journal = {NeuroImage: Clinical},
+  volume  = {45},
+  pages   = {103738},
+  year    = {2025},
+  doi     = {10.1016/j.nicl.2025.103738}
 }
 
-@article{Gruen2023CGF,
-  author  = {Gruen, Johannes and van der Voort, Gemma and Schultz, Thomas},
-  title   = {Model Averaging and Bootstrap Consensus-based Uncertainty Reduction in Diffusion {MRI} Tractography},
-  journal = {Computer Graphics Forum},
-  volume  = {42},
-  number  = {1},
-  pages   = {217--230},
-  year    = {2023},
-  doi     = {10.1111/cgf.14724}
-}
-
-@article{Gruen2023NeuroImage,
+@article{Gruen2023,
   author  = {Gruen, Johannes and Groeschel, Samuel and Schultz, Thomas},
   title   = {Spatially Regularized Low-Rank Tensor Approximation for Accurate and Fast Tractography},
   journal = {NeuroImage},
@@ -191,18 +180,7 @@ Further tracking methods by Grün et al., implemented in bonndit:
   doi     = {10.1016/j.neuroimage.2023.120004}
 }
 
-@inproceedings{Gruen2023CDMRI,
-  author    = {Gruen, Johannes and Sieg, Jonah and Schultz, Thomas},
-  title     = {Anisotropic Fanning Aware Low-Rank Tensor Approximation Based Tractography},
-  booktitle = {Computational Diffusion MRI (CDMRI 2023)},
-  series    = {Lecture Notes in Computer Science},
-  publisher = {Springer Nature Switzerland},
-  pages     = {140--151},
-  year      = {2023},
-  doi       = {10.1007/978-3-031-47292-3_13}
-}
-
-@inproceedings{Gruen2025CDMRI,
+@inproceedings{GruenSchultz2025,
   author    = {Gruen, Johannes and Schultz, Thomas},
   title     = {Learning Low-Rank Tensor Approximation for {GPU}-Based Tractography},
   booktitle = {Computational Diffusion MRI (CDMRI 2024)},
@@ -213,21 +191,31 @@ Further tracking methods by Grün et al., implemented in bonndit:
   doi       = {10.1007/978-3-031-86920-4_16}
 }
 
-@article{Gruen2025NIC,
-  author  = {Gruen, Johannes and Bauer, Tobias and R{\"u}ber, Theodor and Schultz, Thomas},
-  title   = {Deep learning based tractography with {TractSeg} in patients with hemispherotomy: Evaluation and refinement},
-  journal = {NeuroImage: Clinical},
-  volume  = {45},
-  pages   = {103738},
-  year    = {2025},
-  doi     = {10.1016/j.nicl.2025.103738}
+@inproceedings{Wasserthal2018,
+  author    = {Wasserthal, Jakob and Neher, Peter F. and Maier-Hein, Klaus H.},
+  title     = {Tract Orientation Mapping for Bundle-Specific Tractography},
+  booktitle = {Medical Image Computing and Computer Assisted Intervention -- MICCAI 2018},
+  series    = {Lecture Notes in Computer Science},
+  publisher = {Springer International Publishing},
+  pages     = {36--44},
+  year      = {2018},
+  doi       = {10.1007/978-3-030-00931-1_5}
+}
+
+@article{Wasserthal2019,
+  author  = {Wasserthal, Jakob and Neher, Peter F. and Hirjak, Dusan and Maier-Hein, Klaus H.},
+  title   = {Combined tract segmentation and orientation mapping for bundle-specific tractography},
+  journal = {Medical Image Analysis},
+  volume  = {58},
+  pages   = {101559},
+  year    = {2019},
+  doi     = {10.1016/j.media.2019.101559}
 }
 ```
 
 For the preprocessing, please also cite the methods behind bonndit's `stdeconv` and `low-rank-k-approx`
 (Ankele et al. 2017; Schultz & Seidel 2008; see the
-[bonndit README](https://github.com/MedVisBonn/bonndit#reference)) and TractSeg (Wasserthal et al. 2018,
-2019) for the TOMs.
+[bonndit README](https://github.com/MedVisBonn/bonndit#reference)).
 
 ## License
 
