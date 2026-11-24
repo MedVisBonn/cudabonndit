@@ -1,6 +1,23 @@
-# cudabonndit
+<h1 align="center">cudabonndit</h1>
 
-GPU-based fork of [bonndit](https://github.com/MedVisBonn/bonndit). For bug reports, feature requests, or questions about the code, contact @jbisten.
+<p align="center">
+  <a href="LICENSE"><img alt="License: GPL-3.0" src="https://img.shields.io/badge/license-GPL--3.0-blue.svg"></a>
+  <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-3776AB?logo=python&logoColor=white">
+  <img alt="GPU: Numba CUDA" src="https://img.shields.io/badge/GPU-Numba%20CUDA-76B900?logo=nvidia&logoColor=white">
+  <a href="https://github.com/MedVisBonn/bonndit"><img alt="Fork of bonndit" src="https://img.shields.io/badge/fork%20of-bonndit-lightgrey"></a>
+  <a href="https://github.com/jbisten"><img alt="Maintainer: @jbisten" src="https://img.shields.io/badge/maintainer-%40jbisten-181717?logo=github"></a>
+</p>
+
+<p align="center">
+  <img src="docs/bonndit_vs_cudabonndit.png" alt="The same arcuate fasciculus tracked with bonndit and with cudabonndit" width="100%">
+</p>
+<p align="center"><sub>
+  Left arcuate fasciculus of an HCP subject, TOM-regularized tracking (&mu; = 2) from 10,000 seeds in the TractSeg
+  bundle mask, same inputs for both: bonndit (master, f1fadb5) 5,953 streamlines, cudabonndit 5,852
+  (2,000 of each shown).
+</sub></p>
+
+GPU-based fork of [bonndit](https://github.com/MedVisBonn/bonndit). For bug reports, feature requests, or questions about the code, contact [@jbisten](https://github.com/jbisten).
 
 cudabonndit ports bonndit's streamline tractography to Numba, for the GPU (one CUDA thread per seed) and
 the CPU (parallel over seeds), in float32 or float64. The tracking methods are those of bonndit. If you
@@ -123,41 +140,6 @@ seeding follow `prob-tracking`. `tom-track --help` lists the corresponding `prob
 Tracking only stops at the WM threshold. To keep TOM-regularized streamlines inside the bundle, multiply
 the WM density by the support of the TOM (non-zero voxels) before tracking.
 
-## Implementation notes
-
-- `cudabonndit.deepreg` holds the TOM, DeepReg and UKF tracking. One Numba source is compiled for the
-  CPU (`njit`) and the GPU (`cuda.jit`) in float32 or float64.
-- Random numbers come from a counter-based generator (per seed), so CPU and GPU runs are reproducible and
-  identical for the same seed.
-- The regularized low-rank fit (DeepReg) follows bonndit's `RegLowRank` as of bonndit master f1fadb5.
-  Use a bonndit version from that commit on when comparing against bonndit.
-- `fast-track --ukf_model lowrank` uses the same UKF. `--ukf_impl torch` keeps the earlier PyTorch
-  version, and `--kalman` adds a light Kalman filter on the GPU to smooth direction proposals.
-
-Speed (HCP, AF_left, 10k bundle-mask seeds, DeepReg):
-
-| Setup | Time |
-|---|---|
-| GPU, float32 | 1.4 s |
-| GPU, float64 | 22 s |
-| CPU, float32 (32 threads) | about 7 s |
-| bonndit (one core) | 130–200 ms per seed |
-
-## Validation
-
-`validation/` compares cudabonndit with bonndit. It needs an environment with bonndit installed.
-
-1. `build_oracle.sh` builds a Cython shim that calls bonndit's compiled tracking classes and exposes their
-   internal state. `record_bonndit_steps.py` records tracking steps with it.
-2. `compare_steps.py` recomputes every recorded step with cudabonndit. In float64 (CPU and GPU), stop
-   decisions, directions (< 1e-6 deg) and the low-rank state (~1e-16) agree with bonndit for TOM, DeepReg
-   and UKF tracking. In float32, 99.99–100% of stop decisions agree.
-3. `compare_tracts.py` and `compare_ukf_tracts.py` compare whole bundles against bonndit's own run-to-run
-   variability: streamline yield, length, density overlap and MDF.
-
-`tests/test_deepreg.py` covers tensor forms, a synthetic straight fibre, CPU = GPU and all three modes
-(`pytest tests`).
-
 ## Citation
 
 cudabonndit implements methods by Johannes Grün and colleagues. Please cite the papers of the methods you
@@ -245,3 +227,8 @@ For the preprocessing, please also cite the methods behind bonndit's `stdeconv` 
 ## License
 
 GPL-3.0, as bonndit (see `LICENSE`).
+
+The example data were provided by the Human Connectome Project, WU-Minn Consortium (Principal Investigators:
+David Van Essen and Kamil Ugurbil; 1U54MH091657) funded by the 16 NIH Institutes and Centers that support the
+NIH Blueprint for Neuroscience Research; and by the McDonnell Center for Systems Neuroscience at Washington
+University.
