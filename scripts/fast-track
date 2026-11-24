@@ -1,0 +1,7 @@
+#!/usr/bin/env python3
+
+from cudabonndit.cli.fast_track import main
+
+
+if __name__ == "__main__":
+    main()

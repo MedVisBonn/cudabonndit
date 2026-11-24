@@ -1,0 +1,11 @@
+# build artifacts
+build/
+dist/
+*.egg-info/
+__pycache__/
+*.pyc
+
+# validation: bonndit oracle build artifacts
+validation/build/
+validation/bonndit_oracle.c
+validation/*.so
